@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #23303d;
+    color: #d9e2ec;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek dark scrollbar for wide operations data tables */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1f2b37;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #415466;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #536a80;
+}
+
+/* Signature isometric cube pulse/spin loader seen in the console */
+@keyframes wm-cube-float {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translateY(-4px) scale(1.06);
+    opacity: 1;
+  }
+}
+
+.wm-cube-1 {
+  animation: wm-cube-float 1.1s ease-in-out infinite;
+}
+
+.wm-cube-2 {
+  animation: wm-cube-float 1.1s ease-in-out 0.2s infinite;
+}
+
+.wm-cube-3 {
+  animation: wm-cube-float 1.1s ease-in-out 0.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-cube-1, .wm-cube-2, .wm-cube-3 {
+    animation: none;
+  }
+}

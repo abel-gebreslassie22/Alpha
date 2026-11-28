@@ -1,0 +1,6 @@
+{
+  "name": "WEB MANAGEMENT",
+  "description": "Operations console for bank transfer deposit verification, withdrawal approvals, bank wallet configuration, and payment query processing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
