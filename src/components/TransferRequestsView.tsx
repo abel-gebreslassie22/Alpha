@@ -172,6 +172,7 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const [receiptRequest, setReceiptRequest] = useState<BankTransferRequest | null>(null);
+  const [receiptIndex, setReceiptIndex] = useState(0);
   const [confirmRequest, setConfirmRequest] = useState<BankTransferRequest | null>(null);
   const [rejectRequest, setRejectRequest] = useState<BankTransferRequest | null>(null);
 
@@ -330,14 +331,14 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
     });
   };
 
-  const handleConfirmSubmit = async (transactionId: string, comment?: string) => {
+  const handleConfirmSubmit = async (transactionId: string, comment?: string, amount?: number) => {
     const res = await fetch(`${endpointBase}/${transactionId}/confirm`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ comment }),
+      body: JSON.stringify({ comment, amount }),
     });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
@@ -430,8 +431,8 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
         );
       case 'amount':
         return (
-          <span className="font-mono tabular-nums font-medium text-white whitespace-nowrap">
-            {formatAmount(row.amount)}
+          <span className="tabular-nums font-medium text-white whitespace-nowrap">
+            {row.amount}
           </span>
         );
       case 'confirm':
@@ -441,7 +442,7 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
             data-action="confirm"
             data-transaction-id={row.transactionId}
             onClick={() => setConfirmRequest(row)}
-            className="text-[#38bdf8] hover:text-[#7dd3fc] hover:underline font-medium cursor-pointer whitespace-nowrap"
+            className="text-[#26c6da] hover:text-[#67e8f9] underline font-medium cursor-pointer whitespace-nowrap"
           >
             Confirm
           </button>
@@ -453,7 +454,7 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
             data-action="reject"
             data-transaction-id={row.transactionId}
             onClick={() => setRejectRequest(row)}
-            className="text-[#38bdf8] hover:text-[#7dd3fc] hover:underline font-medium cursor-pointer whitespace-nowrap"
+            className="text-[#26c6da] hover:text-[#67e8f9] underline font-medium cursor-pointer whitespace-nowrap"
           >
             Reject
           </button>
@@ -511,6 +512,7 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                     rel="noopener noreferrer"
                     onClick={(e) => {
                       e.preventDefault();
+                      setReceiptIndex(idx);
                       setReceiptRequest(row);
                     }}
                     className="text-[#38bdf8] hover:text-[#7dd3fc] underline font-mono text-[11px]"
@@ -607,16 +609,22 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
     }
   };
 
+  const filterInputClass =
+    'h-9 px-3 text-xs bg-[#68798b] text-white placeholder-[#dce4ec] border border-[#738496]/60 rounded-[2px] focus:outline-none focus:border-[#00a6b8]';
+  const filterSelectClass =
+    'h-9 px-3 text-xs bg-[#68798b] text-white border border-[#738496]/60 rounded-[2px] focus:outline-none focus:border-[#00a6b8]';
+  const hasRows = sortedRows.length > 0;
+
   return (
-    <div className="p-5 space-y-4">
-      <div className="bg-[#2c3a47] border border-[#3a4b5c] rounded-[2px] p-5 space-y-4">
+    <div className="px-6 pt-2 pb-8 space-y-4">
+      <div className="bg-[#47586b] rounded-[2px] p-4 space-y-3.5">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="text-xs font-semibold tracking-wider text-[#d9e2ec] uppercase">
+          <h2 className="text-[13px] font-semibold tracking-wide text-white uppercase">
             {title}
           </h2>
         </div>
 
-        {/* Filter Bar */}
+        {/* Filter Bar inside inset dark slate container */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -624,66 +632,68 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
             fetchRows();
             onDataMutated();
           }}
-          className="space-y-2.5"
+          className="bg-[#3e4c5b] p-3 space-y-2.5"
         >
           {isPending ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                <input
-                  type="month"
-                  value={month}
-                  onChange={(e) => setMonth(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div className="relative flex items-center h-9 px-3 bg-[#68798b] border border-[#738496]/60 rounded-[2px] focus-within:border-[#00a6b8]">
+                  <input
+                    type="text"
+                    value={month}
+                    onChange={(e) => setMonth(e.target.value)}
+                    placeholder="YYYY-MM"
+                    aria-label="Filter month"
+                    className="w-full pr-5 bg-transparent text-xs text-white text-center tabular-nums focus:outline-none"
+                  />
+                  <div className="relative flex items-center justify-center shrink-0">
+                    <Calendar className="w-3.5 h-3.5 text-[#e2ebf3] pointer-events-none" />
+                    <input
+                      type="month"
+                      value={/^\d{4}-\d{2}$/.test(month) ? month : ''}
+                      onChange={(e) => setMonth(e.target.value)}
+                      aria-label="Choose month"
+                      className="absolute inset-0 w-5 h-5 opacity-0 cursor-pointer"
+                    />
+                  </div>
+                </div>
                 <input
                   type="text"
                   value={filterId}
                   onChange={(e) => setFilterId(e.target.value)}
                   placeholder="ID"
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterInputClass}
                 />
                 <input
                   type="text"
                   value={filterUserId}
                   onChange={(e) => setFilterUserId(e.target.value)}
                   placeholder="User ID"
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterInputClass}
                 />
                 <input
                   type="text"
                   value={filterUserInfo}
                   onChange={(e) => setFilterUserInfo(e.target.value)}
                   placeholder="User info"
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterInputClass}
                 />
-                {isWithdrawal ? (
-                  <input
-                    type="text"
-                    value={filterProcessingTime}
-                    onChange={(e) => setFilterProcessingTime(e.target.value)}
-                    placeholder="Processing time"
-                    className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
-                  />
-                ) : (
-                  <select
-                    value={filterProvider}
-                    onChange={(e) => setFilterProvider(e.target.value)}
-                    className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
-                  >
-                    <option value="All">All providers</option>
-                    <option value="RishiTea Ethiopia CBEbirr Melbet">RishiTea Ethiopia CBEbirr Melbet</option>
-                    <option value="KuluTsu Ethiopia Telebirr Wallet">KuluTsu Ethiopia Telebirr Wallet</option>
-                  </select>
-                )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 items-center">
-                {isWithdrawal ? (
-                  <>
+              {isWithdrawal ? (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <input
+                      type="text"
+                      value={filterProcessingTime}
+                      onChange={(e) => setFilterProcessingTime(e.target.value)}
+                      placeholder="Processing time"
+                      className={filterInputClass}
+                    />
                     <select
                       value={filterProvider}
                       onChange={(e) => setFilterProvider(e.target.value)}
-                      className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                      className={filterSelectClass}
                     >
                       <option value="All">All providers</option>
                       <option value="RishiTea Ethiopia CBEbirr Melbet">RishiTea Ethiopia CBEbirr Melbet</option>
@@ -691,87 +701,139 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                     <select
                       value={filterOfficial}
                       onChange={(e) => setFilterOfficial(e.target.value)}
-                      className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                      className={filterSelectClass}
                     >
                       <option value="All">Select refferal</option>
                       <option value="Alpha tsegay">Alpha tsegay</option>
                       <option value="Sarahel Tsegay">Sarahel Tsegay</option>
                     </select>
-                  </>
-                ) : (
-                  <select
-                    value={filterPartner}
-                    onChange={(e) => setFilterPartner(e.target.value)}
-                    className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
-                  >
-                    <option value="All">All partners</option>
-                    <option value="Melbet ET">Melbet ET</option>
-                  </select>
-                )}
+                    <select
+                      value={filterBankId}
+                      onChange={(e) => setFilterBankId(e.target.value)}
+                      className={filterSelectClass}
+                    >
+                      <option value="All">All banks</option>
+                      {banks.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.bankName} #{b.id}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                <select
-                  value={filterBankId}
-                  onChange={(e) => setFilterBankId(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
-                >
-                  <option value="All">All banks</option>
-                  {banks.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.bankName} #{b.id}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={filterCurrency}
-                  onChange={(e) => setFilterCurrency(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
-                >
-                  <option value="All">Available currencies</option>
-                  <option value="ETB">ETB</option>
-                </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-center">
+                    <select
+                      value={filterCurrency}
+                      onChange={(e) => setFilterCurrency(e.target.value)}
+                      className={filterSelectClass}
+                    >
+                      <option value="All">Available currencies</option>
+                      <option value="ETB">ETB</option>
+                    </select>
 
-                {/* AutoUpdate ON/OFF toggle */}
-                <div className="h-9 px-3 flex items-center gap-3">
-                  <span className="text-xs text-[#d9e2ec]">AutoUpdate</span>
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={autoUpdate}
-                    onClick={() => setAutoUpdate((v) => !v)}
-                    className={`inline-flex items-center gap-1.5 h-6 px-1.5 rounded-full text-[10px] font-semibold transition-colors cursor-pointer ${
-                      autoUpdate
-                        ? 'bg-[#00a3b4] text-white flex-row'
-                        : 'bg-[#46596b] text-[#cbd5e1] flex-row-reverse'
-                    }`}
-                  >
-                    <span className="px-1">{autoUpdate ? 'ON' : 'OFF'}</span>
-                    <span className="w-4 h-4 rounded-full bg-white shadow-sm shrink-0" />
-                  </button>
-                </div>
+                    {/* AutoUpdate ON/OFF toggle */}
+                    <div className="h-9 px-1 flex items-center gap-3">
+                      <span className="text-xs text-[#e2ebf3]">AutoUpdate</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={autoUpdate}
+                        onClick={() => setAutoUpdate((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 h-6 px-1.5 rounded-full text-[10px] font-semibold transition-colors cursor-pointer ${
+                          autoUpdate
+                            ? 'bg-[#00a6b8] text-white flex-row'
+                            : 'bg-[#56687c] text-[#cbd5e1] flex-row-reverse'
+                        }`}
+                      >
+                        <span className="px-1">{autoUpdate ? 'ON' : 'OFF'}</span>
+                        <span className="w-4 h-4 rounded-full bg-white shadow-sm shrink-0" />
+                      </button>
+                    </div>
 
-                {!isWithdrawal && (
-                  <button
-                    type="submit"
-                    className="h-9 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
-                  >
-                    APPLY
-                  </button>
-                )}
-              </div>
+                    <button
+                      type="submit"
+                      className="sm:col-span-2 lg:col-span-2 w-full h-9 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
+                    >
+                      APPLY
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <select
+                      value={filterProvider}
+                      onChange={(e) => setFilterProvider(e.target.value)}
+                      className={filterSelectClass}
+                    >
+                      <option value="All">All providers</option>
+                      <option value="RishiTea Ethiopia CBEbirr Melbet">RishiTea Ethiopia CBEbirr Melbet</option>
+                      <option value="KuluTsu Ethiopia Telebirr Wallet">KuluTsu Ethiopia Telebirr Wallet</option>
+                    </select>
+                    <select
+                      value={filterPartner}
+                      onChange={(e) => setFilterPartner(e.target.value)}
+                      className={filterSelectClass}
+                    >
+                      <option value="All">All partners</option>
+                      <option value="Melbet ET">Melbet ET</option>
+                    </select>
+                    <select
+                      value={filterBankId}
+                      onChange={(e) => setFilterBankId(e.target.value)}
+                      className={filterSelectClass}
+                    >
+                      <option value="All">All banks</option>
+                      {banks.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.bankName} #{b.id}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={filterCurrency}
+                      onChange={(e) => setFilterCurrency(e.target.value)}
+                      className={filterSelectClass}
+                    >
+                      <option value="All">Available currencies</option>
+                      <option value="ETB">ETB</option>
+                    </select>
+                  </div>
 
-              {isWithdrawal && (
-                <button
-                  type="submit"
-                  className="w-full h-9 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
-                >
-                  APPLY
-                </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-center">
+                    {/* AutoUpdate ON/OFF toggle */}
+                    <div className="sm:col-span-2 lg:col-span-2 h-9 px-1 flex items-center gap-3">
+                      <span className="text-xs text-[#e2ebf3]">AutoUpdate</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={autoUpdate}
+                        onClick={() => setAutoUpdate((v) => !v)}
+                        className={`inline-flex items-center gap-1.5 h-6 px-1.5 rounded-full text-[10px] font-semibold transition-colors cursor-pointer ${
+                          autoUpdate
+                            ? 'bg-[#00a6b8] text-white flex-row'
+                            : 'bg-[#56687c] text-[#cbd5e1] flex-row-reverse'
+                        }`}
+                      >
+                        <span className="px-1">{autoUpdate ? 'ON' : 'OFF'}</span>
+                        <span className="w-4 h-4 rounded-full bg-white shadow-sm shrink-0" />
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="sm:col-span-2 lg:col-span-2 w-full h-9 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
+                    >
+                      APPLY
+                    </button>
+                  </div>
+                </>
               )}
             </>
           ) : (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                <div className="relative flex items-center h-9 px-3 bg-[#4a5a6a] border border-[#5b6d80] rounded-[2px] focus-within:border-[#17a2b8]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                <div className="relative flex items-center h-9 px-3 bg-[#68798b] border border-[#738496]/60 rounded-[2px] focus-within:border-[#00a6b8]">
                   <input
                     type="text"
                     value={dateRangeText}
@@ -780,19 +842,21 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                       setDateRangeEnabled(true);
                     }}
                     placeholder="DD.MM.YYYY 00:00 ~ DD.MM.YYYY 23:59"
-                    className="w-full pr-6 bg-transparent text-xs text-[#e2ebf3] focus:outline-none text-center"
+                    className="w-full pr-5 bg-transparent text-xs text-white focus:outline-none text-center tabular-nums"
                   />
-                  <Calendar className="w-3.5 h-3.5 text-[#cbd5e1] shrink-0 pointer-events-none" />
+                  <Calendar className="w-3.5 h-3.5 text-[#e2ebf3] shrink-0 pointer-events-none" />
                 </div>
 
                 <select
                   value={dateFilterField}
                   onChange={(e) => setDateFilterField(e.target.value as 'created' | 'changed' | 'deposit')}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterSelectClass}
                 >
                   <option value="created">Filter by date created</option>
                   <option value="changed">Filter by date of change</option>
-                  <option value="deposit">Filter by time of deposit</option>
+                  <option value="deposit">
+                    {isWithdrawal ? 'Filter by time of withdrawal' : 'Filter by time of deposit'}
+                  </option>
                 </select>
 
                 <input
@@ -800,43 +864,43 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                   value={filterId}
                   onChange={(e) => setFilterId(e.target.value)}
                   placeholder="ID"
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterInputClass}
                 />
                 <input
                   type="text"
                   value={filterUserId}
                   onChange={(e) => setFilterUserId(e.target.value)}
                   placeholder="User ID"
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterInputClass}
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <input
                   type="text"
                   value={filterAdmin}
                   onChange={(e) => setFilterAdmin(e.target.value)}
                   placeholder="Admin"
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterInputClass}
                 />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                 <input
                   type="text"
                   value={filterAmount}
                   onChange={(e) => setFilterAmount(e.target.value)}
                   placeholder="Amount"
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterInputClass}
                 />
                 <input
                   type="text"
                   value={filterUserInfo}
                   onChange={(e) => setFilterUserInfo(e.target.value)}
                   placeholder="User info"
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] placeholder-[#b8c7d4] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterInputClass}
                 />
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterSelectClass}
                 >
                   <option value="All">All statuses</option>
                   <option value="OK">OK</option>
@@ -845,10 +909,13 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                   <option value="Pending">Pending</option>
                   <option value="Refund">Refund</option>
                 </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <select
                   value={filterCountry}
                   onChange={(e) => setFilterCountry(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterSelectClass}
                 >
                   <option value="All">All countries</option>
                   <option value="Ethiopia">Ethiopia</option>
@@ -856,18 +923,15 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                 <select
                   value={filterCurrency}
                   onChange={(e) => setFilterCurrency(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterSelectClass}
                 >
                   <option value="All">Available currencies</option>
                   <option value="ETB">ETB</option>
                 </select>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <select
                   value={filterProvider}
                   onChange={(e) => setFilterProvider(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterSelectClass}
                 >
                   <option value="All">All providers</option>
                   <option value="RishiTea Ethiopia CBEbirr Melbet">RishiTea Ethiopia CBEbirr Melbet</option>
@@ -876,16 +940,19 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                 <select
                   value={filterOfficial}
                   onChange={(e) => setFilterOfficial(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={filterSelectClass}
                 >
                   <option value="All">Select refferal</option>
                   <option value="Alpha tsegay">Alpha tsegay</option>
                   <option value="Sarahel Tsegay">Sarahel Tsegay</option>
                 </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
                 <select
                   value={filterBankId}
                   onChange={(e) => setFilterBankId(e.target.value)}
-                  className="h-9 px-3 text-xs bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] focus:outline-none focus:border-[#17a2b8]"
+                  className={`${filterSelectClass} sm:col-span-2 lg:col-span-2`}
                 >
                   <option value="All">All banks</option>
                   {banks.map((b) => (
@@ -896,7 +963,7 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                 </select>
                 <button
                   type="submit"
-                  className="w-full h-9 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
+                  className="sm:col-span-2 lg:col-span-2 w-full h-9 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
                 >
                   APPLY
                 </button>
@@ -906,11 +973,11 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
         </form>
 
         {/* Toolbar: COLUMN SETTINGS & CSV / XLS / XLSX */}
-        <div className="flex items-center justify-between pt-1">
+        <div className="bg-[#3e4c5b] p-2.5 flex items-center justify-between">
           <button
             type="button"
             onClick={() => setColSettingsOpen((v) => !v)}
-            className="h-8 px-3 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-[11px] font-semibold tracking-wider uppercase rounded-[2px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-9 px-4 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-[11px] font-semibold tracking-wider uppercase rounded-[2px] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>COLUMN SETTINGS</span>
             {colSettingsOpen ? (
@@ -920,25 +987,40 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
             )}
           </button>
 
-          <div className="flex items-center gap-0.5">
+          <div className="flex items-center divide-x divide-[#3e4c5b] rounded-[2px] overflow-hidden">
             <button
               type="button"
+              disabled={!hasRows}
               onClick={() => handleExport('csv')}
-              className="h-8 px-3 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-[11px] font-semibold tracking-wider uppercase rounded-l-[2px] transition-colors cursor-pointer"
+              className={`h-9 px-3.5 text-[11px] font-semibold tracking-wider uppercase transition-colors ${
+                hasRows
+                  ? 'bg-[#00a6b8] hover:bg-[#0093a6] text-white cursor-pointer'
+                  : 'bg-[#4f7b89] text-[#9ec4cf] cursor-not-allowed'
+              }`}
             >
               CSV
             </button>
             <button
               type="button"
+              disabled={!hasRows}
               onClick={() => handleExport('xls')}
-              className="h-8 px-3 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-[11px] font-semibold tracking-wider uppercase transition-colors cursor-pointer"
+              className={`h-9 px-3.5 text-[11px] font-semibold tracking-wider uppercase transition-colors ${
+                hasRows
+                  ? 'bg-[#00a6b8] hover:bg-[#0093a6] text-white cursor-pointer'
+                  : 'bg-[#4f7b89] text-[#9ec4cf] cursor-not-allowed'
+              }`}
             >
               XLS
             </button>
             <button
               type="button"
+              disabled={!hasRows}
               onClick={() => handleExport('xlsx')}
-              className="h-8 px-3 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-[11px] font-semibold tracking-wider uppercase rounded-r-[2px] transition-colors cursor-pointer"
+              className={`h-9 px-3.5 text-[11px] font-semibold tracking-wider uppercase transition-colors ${
+                hasRows
+                  ? 'bg-[#00a6b8] hover:bg-[#0093a6] text-white cursor-pointer'
+                  : 'bg-[#4f7b89] text-[#9ec4cf] cursor-not-allowed'
+              }`}
             >
               XLSX
             </button>
@@ -947,20 +1029,20 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
 
         {/* Expandable Column Settings */}
         {colSettingsOpen && (
-          <div className="bg-[#24303c] border border-[#3c4e60] rounded-[2px] p-4">
+          <div className="bg-[#3a4856] border border-[#56687c] rounded-[2px] p-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
               {baseColumns.map((col) => {
                 const checked = !hiddenCols.has(col.key);
                 return (
                   <label
                     key={col.key}
-                    className="inline-flex items-center gap-2 text-xs text-[#d9e2ec] cursor-pointer select-none"
+                    className="inline-flex items-center gap-2 text-xs text-[#e2ebf3] cursor-pointer select-none"
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleColVisibility(col.key)}
-                      className="accent-[#17a2b8] w-3.5 h-3.5 cursor-pointer"
+                      className="accent-[#00a6b8] w-3.5 h-3.5 cursor-pointer"
                     />
                     <span className="truncate">{col.label}</span>
                   </label>
@@ -975,20 +1057,19 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
         ) : error ? (
           <div className="py-10 text-center text-xs text-[#fca5a5]">{error}</div>
         ) : sortedRows.length === 0 ? (
-          <div className="py-10 text-center">
-            <p className="text-xs font-medium text-[#c9d6e2] mb-2">No data</p>
-            <CubeLoader />
+          <div className="py-8 text-center">
+            <p className="text-xs font-semibold text-white">No data</p>
           </div>
         ) : (
           <div className="space-y-3">
             {/* Pagination Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#d9e2ec]">
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#e2ebf3]">
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="w-7 h-7 flex items-center justify-center rounded-[2px] bg-[#3b4b5c] disabled:opacity-40 text-white cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-[2px] bg-[#3e4c5b] disabled:opacity-40 text-white cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
@@ -999,8 +1080,8 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                     onClick={() => setCurrentPage(page)}
                     className={`w-7 h-7 rounded-[2px] font-mono tabular-nums text-xs cursor-pointer ${
                       page === currentPage
-                        ? 'bg-[#17a2b8] text-white font-semibold'
-                        : 'bg-[#3b4b5c] text-[#cbd5e1] hover:text-white'
+                        ? 'bg-[#00a6b8] text-white font-semibold'
+                        : 'bg-[#3e4c5b] text-[#cbd5e1] hover:text-white'
                     }`}
                   >
                     {page}
@@ -1010,7 +1091,7 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                   type="button"
                   disabled={currentPage >= totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="w-7 h-7 flex items-center justify-center rounded-[2px] bg-[#3b4b5c] disabled:opacity-40 text-white cursor-pointer"
+                  className="w-7 h-7 flex items-center justify-center rounded-[2px] bg-[#3e4c5b] disabled:opacity-40 text-white cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -1027,7 +1108,7 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                   setPageSize(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="h-8 px-3 bg-[#4a5a6a] text-[#e2ebf3] border border-[#5b6d80] rounded-[2px] text-xs font-mono tabular-nums min-w-[140px]"
+                className="h-8 px-3 bg-[#68798b] text-white border border-[#738496]/60 rounded-[2px] text-xs font-mono tabular-nums min-w-[140px]"
               >
                 <option value={50}>50</option>
                 <option value={100}>100</option>
@@ -1036,10 +1117,10 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
             </div>
 
             {/* Data Table */}
-            <div className="overflow-x-auto border border-[#4a5a6a]">
+            <div className="overflow-x-auto border border-[#56687c]">
               <table className="w-full text-xs border-collapse">
                 <thead>
-                  <tr className="bg-[#344454] text-[#e2ebf3] uppercase tracking-wider">
+                  <tr className="bg-[#3a4856] text-[#e2ebf3] uppercase tracking-wider">
                     {orderedVisibleColumns.map((col) => (
                       <th
                         key={col.key}
@@ -1047,8 +1128,8 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                         onDragStart={() => setDragColKey(col.key)}
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={() => handleColumnDrop(col.key)}
-                        className={`px-3 py-2.5 text-center font-semibold border-b border-r border-[#4a5a6a] last:border-r-0 select-none ${
-                          dragColKey === col.key ? 'opacity-50 bg-[#17a2b8]/20' : ''
+                        className={`px-3 py-2.5 text-center font-semibold border-b border-r border-[#56687c] last:border-r-0 select-none ${
+                          dragColKey === col.key ? 'opacity-50 bg-[#00a6b8]/20' : ''
                         }`}
                       >
                         <div className="inline-flex items-center justify-center gap-1 whitespace-nowrap">
@@ -1078,16 +1159,16 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                         key={row.transactionId}
                         data-transaction-id={row.transactionId}
                         data-status={row.status}
-                        className={`border-b border-[#4a5a6a] transition-colors ${
+                        className={`border-b border-[#56687c] transition-colors ${
                           isAgedAlert
                             ? 'bg-[#7a2f2f] hover:bg-[#8a3535]'
-                            : 'bg-[#485868] hover:bg-[#526476]'
+                            : 'bg-[#4f6073] hover:bg-[#586b80]'
                         }`}
                       >
                         {orderedVisibleColumns.map((col) => (
                           <td
                             key={col.key}
-                            className="px-3 py-2.5 text-center border-r border-[#556677]/70 last:border-r-0 align-middle"
+                            className="px-3 py-2.5 text-center border-r border-[#5d7084] last:border-r-0 align-middle"
                           >
                             {renderCell(row, col.key)}
                           </td>
@@ -1121,9 +1202,8 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
 
       <ReceiptViewerModal
         request={receiptRequest}
+        initialIndex={receiptIndex}
         onClose={() => setReceiptRequest(null)}
-        onConfirmClick={(req) => setConfirmRequest(req)}
-        onRejectClick={(req) => setRejectRequest(req)}
       />
 
       <ConfirmRequestModal

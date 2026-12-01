@@ -791,7 +791,8 @@ export async function updateTransferRequestStatus(
   transactionId: string,
   status: RequestStatus,
   adminUsername: string,
-  comment?: string
+  comment?: string,
+  updatedAmount?: number
 ): Promise<{
   ok: boolean;
   statusCode?: number;
@@ -823,6 +824,18 @@ export async function updateTransferRequestStatus(
     };
   }
 
+  let nextAmount = existing.amount;
+  if (status === 'OK' && updatedAmount !== undefined) {
+    if (!Number.isFinite(updatedAmount) || updatedAmount <= 0 || updatedAmount > 10000000) {
+      return {
+        ok: false,
+        statusCode: 400,
+        error: 'Amount must be a positive number.',
+      };
+    }
+    nextAmount = Number(updatedAmount);
+  }
+
   const pool = getPool();
   const cleanComment =
     comment && comment.trim()
@@ -834,14 +847,16 @@ export async function updateTransferRequestStatus(
   const res = await pool.query(
     `UPDATE transfer_requests
      SET status = $1,
-         date_of_change = $2,
-         admin = $3,
-         admin_comment = COALESCE($4, admin_comment),
-         processing_minutes = $5
-     WHERE transaction_id = $6 AND type = $7
+         amount = $2,
+         date_of_change = $3,
+         admin = $4,
+         admin_comment = COALESCE($5, admin_comment),
+         processing_minutes = $6
+     WHERE transaction_id = $7 AND type = $8
      RETURNING *`,
     [
       status,
+      nextAmount,
       formatNow(),
       adminUsername,
       cleanComment,

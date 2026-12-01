@@ -190,7 +190,7 @@ export const BanksView: React.FC<BanksViewProps> = ({
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
             {/* Left Panel: EDIT */}
-            <div className="bg-[#2c3a47] border border-[#3a4b5c] rounded-[2px] p-5 flex flex-col justify-between">
+            <div className="bg-[#47586b] rounded-[2px] p-5 flex flex-col justify-between">
               <div className="space-y-4">
                 <h2 className="text-xs font-semibold tracking-wider text-[#d9e2ec] uppercase">
                   {creatingNew ? 'NEW BANK' : 'EDIT'}
@@ -267,7 +267,7 @@ export const BanksView: React.FC<BanksViewProps> = ({
             </div>
 
             {/* Right Panel: DETAILS */}
-            <div className="bg-[#2c3a47] border border-[#3a4b5c] rounded-[2px] p-5 space-y-4">
+            <div className="bg-[#47586b] rounded-[2px] p-5 space-y-4">
               <h2 className="text-xs font-semibold tracking-wider text-[#d9e2ec] uppercase">
                 DETAILS
               </h2>
@@ -322,7 +322,7 @@ export const BanksView: React.FC<BanksViewProps> = ({
               <button
                 type="button"
                 onClick={handleOpenUploadModal}
-                className="w-full h-9 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-9 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>UPLOAD DETAILS</span>
@@ -334,7 +334,7 @@ export const BanksView: React.FC<BanksViewProps> = ({
             <button
               type="submit"
               disabled={saving}
-              className="w-full h-10 bg-[#17a2b8] hover:bg-[#138a9d] disabled:opacity-60 text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
+              className="w-full h-10 bg-[#00a6b8] hover:bg-[#0093a6] disabled:opacity-60 text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
             >
               {saving ? 'SAVING...' : 'SAVE'}
             </button>
@@ -375,7 +375,7 @@ export const BanksView: React.FC<BanksViewProps> = ({
                   <button
                     type="button"
                     onClick={handleApplyUploadJson}
-                    className="px-4 py-2 text-xs font-semibold bg-[#17a2b8] hover:bg-[#138a9d] text-white rounded-[2px] cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold bg-[#00a6b8] hover:bg-[#0093a6] text-white rounded-[2px] cursor-pointer"
                   >
                     APPLY JSON
                   </button>
@@ -407,7 +407,7 @@ export const BanksView: React.FC<BanksViewProps> = ({
         </div>
       )}
 
-      <div className="bg-[#2c3a47] border border-[#3a4b5c] rounded-[2px] p-5">
+      <div className="bg-[#47586b] rounded-[2px] p-5">
         <div className="flex items-center justify-between mb-4 gap-4">
           <div className="flex items-center gap-3">
             <h2 className="text-xs font-semibold tracking-wider text-[#d9e2ec] uppercase">
@@ -421,22 +421,22 @@ export const BanksView: React.FC<BanksViewProps> = ({
           <button
             type="button"
             onClick={handleStartCreate}
-            className="px-3.5 py-1.5 text-xs font-semibold bg-[#17a2b8] hover:bg-[#138a9d] text-white rounded-[2px] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="px-3.5 py-1.5 text-xs font-semibold bg-[#00a6b8] hover:bg-[#0093a6] text-white rounded-[2px] inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Bank</span>
           </button>
         </div>
 
-        <div className="overflow-x-auto border border-[#3c4e60]">
+        <div className="overflow-x-auto border border-[#56687c]">
           <table className="w-full text-xs border-collapse">
             <thead>
-              <tr className="bg-[#25323e] text-[#c4d3e0] uppercase tracking-wider">
-                <th className="px-4 py-3 text-center font-semibold border-b border-[#3c4e60]">ID</th>
-                <th className="px-4 py-3 text-center font-semibold border-b border-[#3c4e60]">BANK NAME</th>
-                <th className="px-4 py-3 text-center font-semibold border-b border-[#3c4e60]">PROVIDER</th>
-                <th className="px-4 py-3 text-center font-semibold border-b border-[#3c4e60]">DATE OF CREATION</th>
-                <th className="px-4 py-3 text-center font-semibold border-b border-[#3c4e60]">ACTIVE</th>
+              <tr className="bg-[#3a4856] text-[#e2ebf3] uppercase tracking-wider">
+                <th className="px-4 py-3 text-center font-semibold border-b border-[#56687c]">ID</th>
+                <th className="px-4 py-3 text-center font-semibold border-b border-[#56687c]">BANK NAME</th>
+                <th className="px-4 py-3 text-center font-semibold border-b border-[#56687c]">PROVIDER</th>
+                <th className="px-4 py-3 text-center font-semibold border-b border-[#56687c]">DATE OF CREATION</th>
+                <th className="px-4 py-3 text-center font-semibold border-b border-[#56687c]">ACTIVE</th>
               </tr>
             </thead>
             <tbody>
@@ -444,7 +444,7 @@ export const BanksView: React.FC<BanksViewProps> = ({
                 <tr
                   key={bank.id}
                   onClick={() => onOpenEdit(bank.id)}
-                  className="bg-[#344454] hover:bg-[#3e5266] border-b border-[#3f5264] transition-colors cursor-pointer"
+                  className="bg-[#4f6073] hover:bg-[#586b80] border-b border-[#56687c] transition-colors cursor-pointer"
                 >
                   <td className="px-4 py-3 text-center font-mono tabular-nums text-[#38bdf8] font-medium">
                     {bank.id}

@@ -245,9 +245,9 @@ export const PaymentQueriesView: React.FC<PaymentQueriesViewProps> = ({ mode, to
   };
 
   return (
-    <div className="p-5 space-y-4">
-      <div className="bg-[#2c3a47] border border-[#3a4b5c] rounded-[2px] p-5 space-y-4">
-        <h2 className="text-xs font-semibold tracking-wider text-[#d9e2ec] uppercase">
+    <div className="px-6 pt-2 pb-8 space-y-4">
+      <div className="bg-[#47586b] rounded-[2px] p-4 space-y-3.5">
+        <h2 className="text-[13px] font-semibold tracking-wide text-white uppercase">
           {mode === 'processing'
             ? 'PAYMENT QUERIES PROCESSING NEW'
             : 'LIST OF PAYMENT QUERIES AGENT NEW'}
@@ -259,7 +259,7 @@ export const PaymentQueriesView: React.FC<PaymentQueriesViewProps> = ({ mode, to
             e.preventDefault();
             loadData();
           }}
-          className="space-y-2.5"
+          className="bg-[#3e4c5b] p-3 space-y-2.5"
         >
           {mode === 'processing' ? (
             <>
@@ -325,7 +325,7 @@ export const PaymentQueriesView: React.FC<PaymentQueriesViewProps> = ({ mode, to
 
               <button
                 type="submit"
-                className="w-full h-9 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
+                className="w-full h-9 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
               >
                 APPLY
               </button>
@@ -464,7 +464,7 @@ export const PaymentQueriesView: React.FC<PaymentQueriesViewProps> = ({ mode, to
 
               <button
                 type="submit"
-                className="w-full h-9 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
+                className="w-full h-9 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-xs font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
               >
                 APPLY
               </button>
@@ -473,11 +473,11 @@ export const PaymentQueriesView: React.FC<PaymentQueriesViewProps> = ({ mode, to
         </form>
 
         {/* Toolbar */}
-        <div className="flex items-center justify-between pt-1">
+        <div className="bg-[#3e4c5b] p-2.5 flex items-center justify-between">
           <button
             type="button"
             onClick={() => setColSettingsOpen((v) => !v)}
-            className="h-8 px-3 bg-[#17a2b8] hover:bg-[#138a9d] text-white text-[11px] font-semibold tracking-wider uppercase rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-4 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-[11px] font-semibold tracking-wider uppercase rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Settings className="w-3.5 h-3.5" />
             <span>COLUMN SETTINGS</span>
@@ -487,7 +487,7 @@ export const PaymentQueriesView: React.FC<PaymentQueriesViewProps> = ({ mode, to
           <button
             type="button"
             onClick={handleCsv}
-            className="h-8 px-3.5 bg-[#364959] hover:bg-[#42596c] text-[#e2ebf3] border border-[#495f73] text-[11px] font-semibold tracking-wider uppercase rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-9 px-3.5 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-[11px] font-semibold tracking-wider uppercase rounded-[2px] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>CSV</span>
@@ -534,7 +534,7 @@ export const PaymentQueriesView: React.FC<PaymentQueriesViewProps> = ({ mode, to
                 </thead>
                 <tbody>
                   {processingItems.map((item) => (
-                    <tr key={item.id} className="bg-[#314150] hover:bg-[#3a4d5e] border-b border-[#3c4e60]">
+                    <tr key={item.id} className="bg-[#4f6073] hover:bg-[#586b80] border-b border-[#56687c]">
                       {visibleCols.map((col) => (
                         <td key={col.key} className="px-3 py-2.5 text-center border-r border-[#3c4e60]/60 last:border-r-0">
                           {col.key === 'actions' ? (
@@ -596,7 +596,7 @@ export const PaymentQueriesView: React.FC<PaymentQueriesViewProps> = ({ mode, to
               </thead>
               <tbody>
                 {agentItems.map((item) => (
-                  <tr key={item.id} className="bg-[#314150] hover:bg-[#3a4d5e] border-b border-[#3c4e60]">
+                  <tr key={item.id} className="bg-[#4f6073] hover:bg-[#586b80] border-b border-[#56687c]">
                     {visibleCols.map((col) => (
                       <td key={col.key} className="px-3 py-2.5 text-center border-r border-[#3c4e60]/60 last:border-r-0">
                         {col.key === 'responseToCustomer' ? (

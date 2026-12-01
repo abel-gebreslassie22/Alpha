@@ -10,13 +10,13 @@ export const BrandLogoMark: React.FC<{ size?: number }> = ({ size = 34 }) => (
     aria-hidden="true"
     className="shrink-0"
   >
-    <rect width="36" height="36" rx="5" fill="#ffffff" />
+    <rect width="36" height="36" rx="1.5" fill="#dcebf7" />
     <path
-      d="M6.5 23.5L10.5 11.5L14.5 23.5L18.5 11.5L22.5 23.5L26.5 11.5L29.5 20.5"
-      stroke="#17a2b8"
+      d="M0 18.5H6.5L11 26L18 9L24.5 26L29.5 18.5H36"
+      stroke="#0d5b6e"
       strokeWidth="2.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
     />
   </svg>
 );

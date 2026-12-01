@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, Lock, User } from 'lucide-react';
 import type { AuthUser, LanguageCode } from '../types';
 import { BrandLogoMark } from './CubeLoader';
+import loginDeskBackdrop from '../assets/images/login_desk_backdrop_1796133590348.jpg';
 
 interface LoginScreenProps {
   language: LanguageCode;
@@ -79,6 +80,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [step, setStep] = useState<'credentials' | 'confirm'>('credentials');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [imgFailed, setImgFailed] = useState(false);
 
   const [challengeId, setChallengeId] = useState('');
   const [confirmationCode, setConfirmationCode] = useState('');
@@ -136,81 +138,43 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden flex items-center justify-center bg-[#18212b]">
-      {/* Atmospheric flat-lay workstation desk backdrop matching the video */}
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <defs>
-          <radialGradient id="deskLamp" cx="50%" cy="42%" r="65%">
-            <stop offset="0%" stopColor="#3c4e60" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#121921" stopOpacity="0.96" />
-          </radialGradient>
-        </defs>
-        <rect width="1440" height="900" fill="url(#deskLamp)" />
-        {/* Top monitor stand */}
-        <rect x="290" y="-40" width="860" height="190" rx="8" fill="#10161d" stroke="#263340" strokeWidth="2" />
-        <rect x="520" y="150" width="400" height="24" rx="4" fill="#18222c" />
-        {/* Desk mat */}
-        <rect x="260" y="210" width="920" height="580" rx="14" fill="#1c2733" stroke="#2c3c4c" strokeWidth="2" />
-        {/* Tablet left */}
-        <rect x="75" y="420" width="165" height="240" rx="14" fill="#111820" stroke="#2f4052" strokeWidth="2" />
-        <rect x="89" y="438" width="137" height="204" rx="4" fill="#202d3a" />
-        {/* Notebook right */}
-        <rect x="1140" y="340" width="210" height="280" rx="6" fill="#273645" stroke="#394c5f" strokeWidth="2" />
-        <line x1="1165" y1="380" x2="1320" y2="380" stroke="#3b4f63" strokeWidth="2" />
-        <line x1="1165" y1="415" x2="1320" y2="415" stroke="#3b4f63" strokeWidth="2" />
-        <line x1="1165" y1="450" x2="1280" y2="450" stroke="#3b4f63" strokeWidth="2" />
-        {/* Keyboard */}
-        <rect x="440" y="710" width="560" height="145" rx="8" fill="#1b2631" stroke="#304152" strokeWidth="2" />
-        {Array.from({ length: 12 }).map((_, idx) => (
-          <rect
-            key={`r1-${idx}`}
-            x={462 + idx * 44}
-            y={732}
-            width="34"
-            height="28"
-            rx="4"
-            fill="#283746"
-          />
-        ))}
-        {Array.from({ length: 11 }).map((_, idx) => (
-          <rect
-            key={`r2-${idx}`}
-            x={476 + idx * 44}
-            y={768}
-            width="34"
-            height="28"
-            rx="4"
-            fill="#283746"
-          />
-        ))}
-        <rect x="570" y="806" width="290" height="28" rx="4" fill="#283746" />
-        {/* Mouse */}
-        <rect x="1040" y="730" width="76" height="118" rx="38" fill="#1b2631" stroke="#304152" strokeWidth="2" />
-      </svg>
+    <div className="relative min-h-screen w-full overflow-hidden flex items-center justify-center bg-[#1b222a]">
+      {!imgFailed && (
+        <img
+          src={loginDeskBackdrop}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
+      )}
 
-      {/* Dark scrim */}
-      <div className="pointer-events-none absolute inset-0 bg-[#121a22]/55" />
+      {/* Subtle atmospheric dark slate scrim */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: imgFailed
+            ? 'radial-gradient(circle at 50% 40%, #2f3b47 0%, #171d24 100%)'
+            : 'rgba(18, 24, 30, 0.35)',
+        }}
+      />
 
-      {/* Centered Login Card matching the video */}
-      <div className="relative z-10 w-full max-w-[356px] mx-4 bg-[#273340]/92 border border-[#364758]/70 rounded-[2px] shadow-2xl px-7 pt-4 pb-6">
+      {/* Centered Login Card */}
+      <div className="relative z-10 w-full max-w-[396px] mx-4 bg-[#2a333e]/92 rounded-[2px] shadow-2xl px-10 pt-5 pb-9">
         {/* Language selector at top-right */}
-        <div className="flex justify-end mb-2 relative">
+        <div className="flex justify-end mb-3 relative">
           <button
             type="button"
             onClick={() => setLangMenuOpen((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#d9e2ec] hover:text-white px-1.5 py-0.5 rounded transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-white hover:text-[#dcebf7] px-1 py-0.5 rounded transition-colors cursor-pointer"
           >
             <FlagBadge code={language} />
             <span>{language}</span>
-            <ChevronDown className="w-3 h-3 text-[#9fb3c8]" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#cbd5e1]" />
           </button>
           {langMenuOpen && (
-            <div className="absolute right-0 top-6 w-24 bg-[#1f2b37] border border-[#3a4d5f] rounded shadow-lg py-1 z-20">
+            <div className="absolute right-0 top-7 w-24 bg-[#1f2b37] border border-[#3a4d5f] rounded shadow-lg py-1 z-20">
               {LANGUAGES.map((lang) => (
                 <button
                   key={lang}
@@ -234,27 +198,27 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </div>
 
         {/* Brand Header */}
-        <div className="flex items-center justify-center gap-2.5 mb-6">
+        <div className="flex items-center justify-center gap-3 mb-7">
           <BrandLogoMark size={38} />
-          <div className="text-[19px] tracking-wider font-display whitespace-nowrap select-none">
-            <span className="text-white font-bold">WEB</span>
-            <span className="text-[#17a2b8] font-light">MANAGEMENT</span>
+          <div className="text-[20px] tracking-wide font-display whitespace-nowrap select-none">
+            <span className="text-white font-semibold">WEB</span>
+            <span className="text-[#19b5c8] font-light">MANAGEMENT</span>
           </div>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="mb-3.5 px-3 py-2 text-xs rounded-[2px] bg-[#5c2329] border border-[#8e363f] text-[#ffd7db]"
+            className="mb-4 px-3 py-2 text-xs rounded-[2px] bg-[#5c2329] border border-[#8e363f] text-[#ffd7db]"
           >
             {error}
           </div>
         )}
 
         {step === 'credentials' ? (
-          <form onSubmit={handleCredentialsSubmit} className="space-y-3">
-            <div className="flex items-center bg-white rounded-[2px] overflow-hidden border border-[#cfd8e3] focus-within:ring-1 focus-within:ring-[#17a2b8]">
-              <div className="w-9 h-9 flex items-center justify-center bg-[#e8ecf0] border-r border-[#dce4ec] text-[#465666] shrink-0">
+          <form onSubmit={handleCredentialsSubmit} className="space-y-4">
+            <div className="flex items-center bg-white rounded-[2px] overflow-hidden focus-within:ring-2 focus-within:ring-[#00a6b8]">
+              <div className="pl-3 pr-2.5 h-10 flex items-center justify-center text-[#36414d] shrink-0">
                 <User className="w-4 h-4" />
               </div>
               <input
@@ -266,12 +230,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 placeholder="Enter username"
                 required
                 autoComplete="username"
-                className="w-full h-9 px-3 text-[13px] text-[#1f2933] placeholder-[#7b8794] bg-white focus:outline-none"
+                className="w-full h-10 pr-3 text-[13px] text-[#1f2933] placeholder-[#7b8794] bg-white focus:outline-none"
               />
             </div>
 
-            <div className="flex items-center bg-white rounded-[2px] overflow-hidden border border-[#cfd8e3] focus-within:ring-1 focus-within:ring-[#17a2b8]">
-              <div className="w-9 h-9 flex items-center justify-center bg-[#e8ecf0] border-r border-[#dce4ec] text-[#465666] shrink-0">
+            <div className="flex items-center bg-white rounded-[2px] overflow-hidden focus-within:ring-2 focus-within:ring-[#00a6b8]">
+              <div className="pl-3 pr-2.5 h-10 flex items-center justify-center text-[#36414d] shrink-0">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -283,22 +247,22 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 placeholder="Enter password"
                 required
                 autoComplete="current-password"
-                className="w-full h-9 px-3 text-[13px] text-[#1f2933] placeholder-[#7b8794] bg-white focus:outline-none"
+                className="w-full h-10 pr-3 text-[13px] text-[#1f2933] placeholder-[#7b8794] bg-white focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-9 mt-1 bg-[#0e8699] hover:bg-[#139bb0] disabled:opacity-70 text-white text-[11px] font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
+              className="w-full h-10 mt-2 bg-[#1c707e] hover:bg-[#00a6b8] disabled:opacity-70 text-[#b7e2e8] hover:text-white text-[12px] font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
             >
               {loading ? 'VERIFYING...' : 'LOG IN'}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleVerifySubmit} className="space-y-3.5">
-            <div className="flex items-center bg-white rounded-[2px] overflow-hidden border border-[#cfd8e3] focus-within:ring-1 focus-within:ring-[#17a2b8]">
-              <div className="w-9 h-9 flex items-center justify-center bg-[#e8ecf0] border-r border-[#dce4ec] text-[#465666] shrink-0">
+          <form onSubmit={handleVerifySubmit} className="space-y-4">
+            <div className="flex items-center bg-white rounded-[2px] overflow-hidden focus-within:ring-2 focus-within:ring-[#00a6b8]">
+              <div className="pl-3 pr-2.5 h-10 flex items-center justify-center text-[#36414d] shrink-0">
                 <Lock className="w-4 h-4" />
               </div>
               <input
@@ -312,7 +276,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 placeholder="Enter confirmation code"
                 required
                 autoFocus
-                className="w-full h-9 px-3 text-[13px] text-[#1f2933] placeholder-[#7b8794] bg-white focus:outline-none"
+                className="w-full h-10 pr-3 text-[13px] text-[#1f2933] placeholder-[#7b8794] bg-white focus:outline-none"
               />
             </div>
 
@@ -323,7 +287,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
             ) : (
               <button
                 type="submit"
-                className="w-full h-9 bg-[#0e8699] hover:bg-[#139bb0] text-white text-[11px] font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
+                className="w-full h-10 bg-[#00a6b8] hover:bg-[#0093a6] text-white text-[12px] font-semibold tracking-wider uppercase rounded-[2px] transition-colors cursor-pointer"
               >
                 SEND
               </button>

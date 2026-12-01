@@ -360,12 +360,22 @@ async function startServer() {
     asyncHandler(async (req, res) => {
       const { transactionId } = req.params;
       const comment = typeof req.body?.comment === 'string' ? req.body.comment : undefined;
+      let parsedAmount: number | undefined;
+      if (req.body?.amount !== undefined && req.body?.amount !== null && String(req.body.amount).trim() !== '') {
+        const cleaned = Number(String(req.body.amount).replace(/\s+/g, ''));
+        if (!Number.isFinite(cleaned) || cleaned <= 0 || cleaned > 10000000) {
+          res.status(400).json({ error: 'Amount must be a positive number.' });
+          return;
+        }
+        parsedAmount = cleaned;
+      }
       const result = await updateTransferRequestStatus(
         'deposit',
         transactionId,
         'OK',
         req.user?.username || 'admin',
-        comment
+        comment,
+        parsedAmount
       );
       if (!result.ok || !result.item) {
         res.status(result.statusCode || 400).json({ error: result.error || 'Deposit request update failed.' });
@@ -425,12 +435,22 @@ async function startServer() {
     asyncHandler(async (req, res) => {
       const { transactionId } = req.params;
       const comment = typeof req.body?.comment === 'string' ? req.body.comment : undefined;
+      let parsedAmount: number | undefined;
+      if (req.body?.amount !== undefined && req.body?.amount !== null && String(req.body.amount).trim() !== '') {
+        const cleaned = Number(String(req.body.amount).replace(/\s+/g, ''));
+        if (!Number.isFinite(cleaned) || cleaned <= 0 || cleaned > 10000000) {
+          res.status(400).json({ error: 'Amount must be a positive number.' });
+          return;
+        }
+        parsedAmount = cleaned;
+      }
       const result = await updateTransferRequestStatus(
         'withdrawal',
         transactionId,
         'OK',
         req.user?.username || 'admin',
-        comment
+        comment,
+        parsedAmount
       );
       if (!result.ok || !result.item) {
         res.status(result.statusCode || 400).json({ error: result.error || 'Withdrawal request update failed.' });
