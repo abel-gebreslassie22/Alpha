@@ -13,7 +13,6 @@ import type { BankRecord, BankTransferRequest } from '../types';
 import { exportToCsv, formatAmount, formatProcessingDuration } from '../lib/i18n';
 import { CubeLoader } from './CubeLoader';
 import { ConfirmRequestModal, RejectRequestModal } from './ActionModals';
-import { ReceiptViewerModal } from './ReceiptViewerModal';
 
 export type TransferViewMode =
   | 'pending-deposits'
@@ -171,8 +170,6 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
   const [sortKey, setSortKey] = useState<string>('dateOfCreation');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
-  const [receiptRequest, setReceiptRequest] = useState<BankTransferRequest | null>(null);
-  const [receiptIndex, setReceiptIndex] = useState(0);
   const [confirmRequest, setConfirmRequest] = useState<BankTransferRequest | null>(null);
   const [rejectRequest, setRejectRequest] = useState<BankTransferRequest | null>(null);
 
@@ -510,11 +507,6 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
                     href={rcpt.fileUrl || `/api/receipts/${rcpt.fileName}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setReceiptIndex(idx);
-                      setReceiptRequest(row);
-                    }}
                     className="text-[#38bdf8] hover:text-[#7dd3fc] underline font-mono text-[11px]"
                   >
                     {rcpt.fileName}
@@ -1199,12 +1191,6 @@ export const TransferRequestsView: React.FC<TransferRequestsViewProps> = ({
           </div>
         )}
       </div>
-
-      <ReceiptViewerModal
-        request={receiptRequest}
-        initialIndex={receiptIndex}
-        onClose={() => setReceiptRequest(null)}
-      />
 
       <ConfirmRequestModal
         request={confirmRequest}

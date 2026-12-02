@@ -1272,35 +1272,99 @@ export function renderSyntheticReceiptSvg(receipt: ReceiptAttachment): string {
       .replace(/"/g, '&quot;');
 
   if (receipt.kind === 'amharic_sms') {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240">
-      <rect width="600" height="240" fill="#f5f6f8"/>
-      <text x="32" y="64" font-family="sans-serif" font-size="22" fill="#102a43">ዉድ ደንበኛ ${esc(receipt.amount.toFixed(2))}Br. ለ ${esc(receipt.recipientName)}</text>
-      <text x="32" y="106" font-family="sans-serif" font-size="22" fill="#102a43">በቀን ${esc(receipt.timestampLabel)} በደረሰኝ ቁጥር</text>
-      <text x="32" y="148" font-family="monospace" font-size="22" font-weight="bold" fill="#0b4f6c">${esc(receipt.bankTxnId)} ልከዋል።</text>
-      <text x="32" y="190" font-family="sans-serif" font-size="20" fill="#102a43">ቀሪ ሂሳብ ${esc(receipt.balanceLabel || '0.97Br.')} ነዉ። እናመሰግናለን!</text>
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="220" viewBox="0 0 560 220">
+      <rect width="560" height="220" rx="10" fill="#f5f6f8"/>
+      <text x="28" y="56" font-family="sans-serif" font-size="19" fill="#102a43">ዉድ ደንበኛ ${esc(receipt.amount.toFixed(2))}Br. ለ ${esc(receipt.recipientName)}</text>
+      <text x="28" y="94" font-family="sans-serif" font-size="19" fill="#102a43">በቀን ${esc(receipt.timestampLabel)} በደረሰኝ ቁጥር</text>
+      <text x="28" y="132" font-family="monospace" font-size="19" font-weight="bold" fill="#0b4f6c">${esc(receipt.bankTxnId)} ልከዋል።</text>
+      <text x="28" y="170" font-family="sans-serif" font-size="18" fill="#102a43">ቀሪ ሂሳብ ${esc(receipt.balanceLabel || '0.97Br.')} ነዉ። እናመሰግናለን!</text>
     </svg>`;
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="620" viewBox="0 0 420 620">
-    <rect width="420" height="620" rx="14" fill="#ffffff"/>
-    <rect width="420" height="115" fill="#7b1e7a"/>
-    <text x="24" y="42" font-family="sans-serif" font-size="20" font-weight="bold" fill="#ffffff">Thank you</text>
-    <text x="24" y="64" font-family="sans-serif" font-size="13" fill="#f3e8ff">Success</text>
-    <circle cx="210" cy="115" r="24" fill="#7b1e7a" stroke="#ffffff" stroke-width="4"/>
-    <path d="M200 115 l7 7 l14 -14" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
-    <rect x="24" y="160" width="372" height="150" rx="8" fill="#fafafa" stroke="#e5e7eb"/>
-    <text x="40" y="186" font-family="sans-serif" font-size="12" fill="#6b7280">Transaction Summary</text>
-    <text x="40" y="214" font-family="sans-serif" font-size="14" fill="#111827">ETB ${esc(receipt.amount.toFixed(2))} has been debited from</text>
-    <text x="40" y="236" font-family="sans-serif" font-size="14" font-weight="bold" fill="#111827">${esc(receipt.senderName)}</text>
-    <text x="40" y="258" font-family="sans-serif" font-size="14" fill="#111827">for ${esc(receipt.recipientName)}</text>
-    <text x="40" y="280" font-family="sans-serif" font-size="13" fill="#374151">on ${esc(receipt.timestampLabel)}</text>
-    <text x="40" y="300" font-family="monospace" font-size="13" font-weight="bold" fill="#7b1e7a">Txn ID: ${esc(receipt.bankTxnId)}</text>
-    <rect x="135" y="340" width="150" height="150" fill="#ffffff" stroke="#d1d5db"/>
-    <rect x="148" y="353" width="36" height="36" fill="#111827"/>
-    <rect x="236" y="353" width="36" height="36" fill="#111827"/>
-    <rect x="148" y="441" width="36" height="36" fill="#111827"/>
-    <rect x="195" y="398" width="30" height="30" fill="#7b1e7a"/>
-    <text x="210" y="540" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold" fill="#7b1e7a">CBE Birr</text>
-    <text x="210" y="560" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4b5563">Commercial Bank of Ethiopia</text>
+  if (receipt.kind === 'cbe_sms') {
+    const timePart = esc(receipt.timestampLabel.split(' ')[1] || '19:07');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="310" viewBox="0 0 380 310">
+      <rect width="380" height="310" rx="16" fill="#121316" stroke="#2d3139"/>
+      <rect width="380" height="36" rx="16" fill="#18191d"/>
+      <text x="18" y="23" font-family="sans-serif" font-size="11" fill="#9ca3af">Ethio telecom</text>
+      <text x="362" y="23" text-anchor="end" font-family="monospace" font-size="11" fill="#9ca3af">${timePart}</text>
+      <rect x="16" y="48" width="348" height="244" rx="12" fill="#23252b" stroke="#343741"/>
+      <circle cx="44" cy="76" r="14" fill="#7e22ce"/>
+      <text x="44" y="81" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#ffffff">B</text>
+      <text x="68" y="80" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff">CBEBirr <tspan font-weight="normal" fill="#9ca3af">· Messages · now</tspan></text>
+      <text x="32" y="114" font-family="sans-serif" font-size="13" fill="#d1d5db">Dear ${esc(receipt.senderName)}, you have sent ${esc(receipt.amount.toFixed(2))}Br.</text>
+      <text x="32" y="136" font-family="sans-serif" font-size="13" fill="#d1d5db">to <tspan font-weight="bold" fill="#ffffff">${esc(receipt.recipientName)}</tspan> on ${esc(receipt.timestampLabel)},</text>
+      <text x="32" y="158" font-family="sans-serif" font-size="13" fill="#d1d5db">Txn ID <tspan font-family="monospace" font-weight="bold" fill="#c084fc">${esc(receipt.bankTxnId)}</tspan>.</text>
+      <text x="32" y="182" font-family="sans-serif" font-size="12" fill="#d1d5db">${receipt.balanceLabel ? `Your CBE Birr account balance is ${esc(receipt.balanceLabel)}` : ''}</text>
+      <line x1="32" y1="248" x2="348" y2="248" stroke="#343741"/>
+      <text x="32" y="272" font-family="sans-serif" font-size="11" font-weight="bold" fill="#c084fc">MARK AS READ</text>
+    </svg>`;
+  }
+
+  // Deterministic 21x21 QR modules matching receipt card
+  const size = 21;
+  const grid: boolean[][] = Array.from({ length: size }, () => Array(size).fill(false));
+  const drawFinder = (r0: number, c0: number) => {
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        const border = r === 0 || r === 6 || c === 0 || c === 6;
+        const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        grid[r0 + r][c0 + c] = border || center;
+      }
+    }
+  };
+  drawFinder(0, 0);
+  drawFinder(0, size - 7);
+  drawFinder(size - 7, 0);
+
+  let hash = 2166136261;
+  for (let i = 0; i < receipt.bankTxnId.length; i++) {
+    hash ^= receipt.bankTxnId.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const qrRects: string[] = [];
+  const qrOriginX = 128;
+  const qrOriginY = 212;
+  const cellPx = 8.5;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const inFinder =
+        (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+      const inCenter = r >= 8 && r <= 12 && c >= 8 && c <= 12;
+      if (!inFinder && !inCenter) {
+        hash ^= (r * 31 + c * 17) & 0xff;
+        hash = Math.imul(hash, 16777619);
+        grid[r][c] = (hash >>> 0) % 2 === 0;
+      }
+      if (grid[r][c]) {
+        qrRects.push(
+          `<rect x="${(qrOriginX + c * cellPx).toFixed(1)}" y="${(qrOriginY + r * cellPx).toFixed(1)}" width="${cellPx}" height="${cellPx}" fill="#000000"/>`
+        );
+      }
+    }
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="435" height="545" viewBox="0 0 435 545">
+    <defs>
+      <linearGradient id="cbeBadgeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7e1b78"/>
+        <stop offset="100%" stop-color="#b8209d"/>
+      </linearGradient>
+    </defs>
+    <rect width="435" height="545" rx="22" fill="#f5f6f7"/>
+    <text x="28" y="42" font-family="sans-serif" font-size="15" fill="#8a939e">Transaction Summary</text>
+    <text x="28" y="80" font-family="sans-serif" font-size="16" fill="#1f2937">ETB <tspan font-weight="bold">${esc(receipt.amount.toFixed(2))}</tspan> has been debited from <tspan font-weight="bold">${esc(receipt.senderName)}</tspan></text>
+    <text x="28" y="106" font-family="sans-serif" font-size="16" fill="#1f2937">for <tspan font-weight="bold">${esc(receipt.recipientName)}</tspan> on <tspan font-weight="bold">${esc(receipt.timestampLabel)}</tspan></text>
+    <text x="28" y="132" font-family="sans-serif" font-size="16" fill="#1f2937">with transaction ID: <tspan font-weight="bold">${esc(receipt.bankTxnId)}</tspan> via CBEBirr mobile</text>
+    <text x="28" y="158" font-family="sans-serif" font-size="16" fill="#1f2937">app's <tspan font-weight="bold">${esc(receipt.note || 'Send Money')}</tspan>.</text>
+    <rect x="120" y="204" width="195" height="195" fill="#ffffff"/>
+    ${qrRects.join('')}
+    <rect x="197" y="284" width="40" height="34" rx="6" fill="url(#cbeBadgeGrad)"/>
+    <text x="202" y="297" font-family="sans-serif" font-size="7" font-weight="bold" fill="#ffffff">CBE</text>
+    <text x="217" y="311" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" font-style="italic" fill="#ffffff">Birr</text>
+    <text x="64" y="468" font-family="sans-serif" font-size="11" font-weight="bold" fill="#111827">CBE</text>
+    <text x="62" y="492" font-family="sans-serif" font-size="24" font-weight="bold" font-style="italic" fill="#111827">Birr</text>
+    <text x="126" y="476" font-family="sans-serif" font-size="16" fill="#7a828c">Commercial Bank of Ethiopia</text>
+    <text x="126" y="495" font-family="sans-serif" font-size="12" fill="#9aa1aa">The Bank You Can Always Rely On!</text>
   </svg>`;
 }
